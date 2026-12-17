@@ -484,7 +484,7 @@ async function installHook($: $, blockAt: string): Promise<string> {
   const gitDir = (await git($, ['rev-parse', '--absolute-git-dir']))?.trim()
   if (!gitDir) return 'Not inside a git repository.'
 
-  const scanner = await $.fs.read(`${$.plugin.root}/bin/guard-scan.mjs`)
+  const scanner = await $.fs.read(`${$.plugin.root}/dist/guard-scan.mjs`)
   await $.fs.write(`${gitDir}/shift-left-guard/guard-scan.mjs`, scanner)
   const line = HOOK_LINE(blockAt === 'never' ? 'critical' : blockAt)
 
