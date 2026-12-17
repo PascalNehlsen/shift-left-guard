@@ -8,7 +8,7 @@
 
 ## Pipeline
 
-The pre-commit scanner is a self-contained Node script, [`bin/guard-scan.mjs`](../bin/guard-scan.mjs), with no dependencies. Download it from a release tag and run it in any pipeline that has Node:
+The pre-commit scanner is a self-contained Node script, [`dist/guard-scan.mjs`](../dist/guard-scan.mjs), with no dependencies (up to v0.3.2 it lived at `bin/guard-scan.mjs`). Download it from a release tag and run it in any pipeline that has Node:
 
 ```yaml
 - run: curl -fsSLO https://raw.githubusercontent.com/PascalNehlsen/shift-left-guard/v0.3.2/bin/guard-scan.mjs
@@ -29,7 +29,7 @@ permissions:
   security-events: write
 steps:
   - uses: actions/checkout@<sha> # v4
-  - run: curl -fsSLO https://raw.githubusercontent.com/PascalNehlsen/shift-left-guard/<tag>/bin/guard-scan.mjs
+  - run: curl -fsSLO https://raw.githubusercontent.com/PascalNehlsen/shift-left-guard/<tag>/dist/guard-scan.mjs
   - run: node guard-scan.mjs --all --format=sarif > guard.sarif
     continue-on-error: true
   - uses: github/codeql-action/upload-sarif@<sha> # v3

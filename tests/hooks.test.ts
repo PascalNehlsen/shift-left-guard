@@ -13,7 +13,7 @@ const fakeDisk = (on: On, files: Record<string, string> = {}) => {
   on('ui.toast', () => ({ value: undefined }))
   on('ui.render', ($, e) => h($.ui.resolve(e).Box, null) as never)
   on('fs.read', ($, e) => {
-    const text = e.path.endsWith('/bin/guard-scan.mjs') ? '// scanner' : files[e.path]
+    const text = e.path.endsWith('/dist/guard-scan.mjs') ? '// scanner' : files[e.path]
     return text === undefined ? { deny: `ENOENT: ${e.path}` } : { value: text }
   })
   on('tool.call', { tool: 'Write' }, ($, e) => {
@@ -124,14 +124,19 @@ describe('blast-radius dialog', () => {
     fakeDisk(on)
     const asked = answerDialog(on, 'Run it')
     on('tool.check', () => ({ decision: 'allow' }))
-    on('tool.call', { tool: 'Bash' }, () => ({ result: { stdout: '', stderr: '', interrupted: false } as never }))
+    let ran = 0
+    on('tool.call', { tool: 'Bash' }, () => {
+      ran += 1
+      return { result: { stdout: '', stderr: '', interrupted: false } as never }
+    })
     const command = 'gcloud sql instances delete db --project=acme-prod'
+    // The permission check runs inside the call, after the dialog: had it asked again, nobody would answer and the command would not run.
     const r = await $.tool.call({ tool: 'Bash', command, tool_use_id: 'tu-1' } as never)
     expect(asked[0]).toContain('PRODUCTION')
     expect(asked[0]).toContain('project: acme-prod')
     expect(r.deny).toBeUndefined()
-    const approved = await $.tool.check({ tool: 'Bash', input: { command }, tool_use_id: 'tu-1' } as never)
-    expect(approved.decision).toBe('allow')
+    expect(r.isError).toBeFalsy()
+    expect(ran).toBe(1)
     const other = await $.tool.check({ tool: 'Bash', input: { command }, tool_use_id: 'tu-2' } as never)
     expect(other.decision).toBe('ask')
   })

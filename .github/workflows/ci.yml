@@ -63,8 +63,8 @@ jobs:
 
       - name: Check the committed bundle is up to date
         run: |
-          if ! git diff --exit-code -- bin/guard-scan.mjs; then
-            echo "::error file=bin/guard-scan.mjs::Out of date with hooks/rules.ts. Run 'bun run --cwd dev build' and commit the result."
+          if ! git diff --exit-code -- dist/guard-scan.mjs; then
+            echo "::error file=dist/guard-scan.mjs::Out of date with hooks/rules.ts. Run 'bun run --cwd dev build' and commit the result."
             exit 1
           fi
 
