@@ -476,12 +476,16 @@ const fixPrompt = (a: Audit) =>
     ...a.findings.slice(0, 20).map(f => `- ${f.path}:${f.line} ${f.id} (${f.severity}) ${f.title}`),
   ].join('\n')
 
+// The common dir, not --git-dir: in a linked worktree --git-dir names .git/worktrees/<name>, while hooks and the scanner live in .git.
 const HOOK_LINE = (blockAt: string) =>
-  `node "$(git rev-parse --git-dir)/shift-left-guard/guard-scan.mjs" --block-at=${blockAt} || exit 1`
+  `node "$(git rev-parse --git-common-dir)/shift-left-guard/guard-scan.mjs" --block-at=${blockAt} || exit 1`
 
 /** Copies the bundled scanner into .git and wires it as a pre-commit hook. */
 async function installHook($: $, blockAt: string): Promise<string> {
-  const gitDir = (await git($, ['rev-parse', '--absolute-git-dir']))?.trim()
+  // --path-format needs git 2.31; before it, worktrees aside, the git dir is the common dir.
+  const gitDir = (
+    (await git($, ['rev-parse', '--path-format=absolute', '--git-common-dir'])) ?? (await git($, ['rev-parse', '--absolute-git-dir']))
+  )?.trim()
   if (!gitDir) return 'Not inside a git repository.'
 
   const scanner = await $.fs.read(`${$.plugin.root}/dist/guard-scan.mjs`)

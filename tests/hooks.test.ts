@@ -198,7 +198,8 @@ describe('band', () => {
 })
 
 /** A repo at /repo whose git answers from the in-memory disk. */
-const fakeRepo = (on: On, files: Record<string, string>, head: Record<string, string> = {}, hooksPath = '', remote = '') => {
+/** gitDir is this worktree's git directory; the repository's shared one is always /repo/.git. */
+const fakeRepo = (on: On, files: Record<string, string>, head: Record<string, string> = {}, hooksPath = '', remote = '', gitDir = '/repo/.git') => {
   const disk = fakeDisk(on, files)
   const runs: string[][] = []
   on('fs.stat', ($, e) =>
@@ -215,10 +216,11 @@ const fakeRepo = (on: On, files: Record<string, string>, head: Record<string, st
     runs.push([...argv])
     const ok = (stdout: string) => ({ value: { exitCode: 0, stdout, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } })
     const fail = { value: { exitCode: 1, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
-    const [cmd, a, b] = argv
+    const [cmd, a, b, c] = argv
     if (cmd !== 'git') return ok('')
     if (a === 'rev-parse' && b === '--show-toplevel') return ok('/repo\n')
-    if (a === 'rev-parse' && b === '--absolute-git-dir') return ok('/repo/.git\n')
+    if (a === 'rev-parse' && b === '--absolute-git-dir') return ok(`${gitDir}\n`)
+    if (a === 'rev-parse' && b === '--path-format=absolute' && c === '--git-common-dir') return ok('/repo/.git\n')
     if (a === 'remote') return remote ? ok(`${remote}\n`) : fail
     if (a === 'config') return ok(`command\t/dev/null\n${hooksPath ? `local\t${hooksPath}\n` : ''}`)
     if (a === 'ls-files') {
@@ -441,6 +443,17 @@ describe('install-hook', () => {
     const r = await $.command.run({ command: 'guard', args: 'install-hook' } as never)
     expect(r.text).toContain('core.hooksPath')
     expect(files['/repo/.git/hooks/pre-commit']).toBeUndefined()
+  })
+
+  test('from a linked worktree, installs where every worktree of the repository finds it', async ($, on) => {
+    const files: Record<string, string> = {}
+    fakeRepo(on, files, {}, '', '', '/repo/.git/worktrees/feature')
+    const r = await $.command.run({ command: 'guard', args: 'install-hook' } as never)
+    expect(r.text).toContain('Pre-commit hook installed')
+    // git runs hooks from the shared directory, and --git-dir would name the worktree's own directory, where no scanner is.
+    expect(files['/repo/.git/shift-left-guard/guard-scan.mjs']).toBe('// scanner')
+    expect(files['/repo/.git/hooks/pre-commit']).toContain('git rev-parse --git-common-dir')
+    expect(Object.keys(files).filter(f => f.startsWith('/repo/.git/worktrees/'))).toEqual([])
   })
 })
 
