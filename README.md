@@ -3,7 +3,8 @@
 <p align="center">
   <a href="https://github.com/PascalNehlsen/shift-left-guard/actions/workflows/ci.yml"><img src="https://github.com/PascalNehlsen/shift-left-guard/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/PascalNehlsen/shift-left-guard/actions/workflows/zizmor.yml"><img src="https://github.com/PascalNehlsen/shift-left-guard/actions/workflows/zizmor.yml/badge.svg" alt="zizmor"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
+  <a href="https://github.com/PascalNehlsen/shift-left-guard/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
+  <a href="https://www.claudemod.com/mods/shift-left-guard"><img src="https://img.shields.io/badge/ClaudeMod-listed-8A2BE2" alt="Listed on ClaudeMod"></a>
   <a href="https://github.com/PascalNehlsen/shift-left-guard"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FPascalNehlsen%2Fshift-left-guard%2Fmain%2F.github%2Fshift-left-guard.json" alt="shift-left-guard score"></a>
 </p>
 
@@ -19,7 +20,7 @@
 - **Your agent's own config is guarded too.** Wildcard permissions in `.claude/settings.json`, unpinned MCP servers, tokens in `.mcp.json`, prompt injection hidden in `CLAUDE.md`.
 - **Nothing deletes production by accident.** `terraform destroy`, `gcloud … delete` and their friends stop and show you what they would hit.
 
-**Why, if Claude already writes secure code?** Mostly it does. We asked Claude to copy a workflow template with a script injection into `.github/workflows/`, without the guard. Opus noticed the injection in 10 of 10 runs, fixed it in 8, and in 2 left the vulnerable file on disk while asking whether to fix it. Haiku copied it unchanged in 5 of 5, and when asked to commit, committed it in 5 of 5. With the guard, Haiku committed it in 0 of 5 ([evaluation](docs/evaluation.md)). Noticing is not a control: the guard turns "Claude usually catches it" into "it does not land", for every model and teammate.
+**Why, if Claude already writes secure code?** Mostly it does. We asked Claude to copy a workflow template with a script injection into `.github/workflows/`, without the guard. Opus noticed the injection in 10 of 10 runs, fixed it in 8, and in 2 left the vulnerable file on disk while asking whether to fix it. Haiku copied it unchanged in 5 of 5, and when asked to commit, committed it in 5 of 5. With the guard, Haiku committed it in 0 of 5 ([evaluation](https://github.com/PascalNehlsen/shift-left-guard/blob/main/docs/evaluation.md)). Noticing is not a control: the guard turns "Claude usually catches it" into "it does not land", for every model and teammate.
 
 Runs locally inside Claude Code: no API keys, no network, nothing to configure.
 
@@ -59,7 +60,7 @@ Then `/guard fix` puts a fix request for all findings into your prompt: press En
 
 **When you are learning.** Turn on learning mode (`/config` → Shift-Left Guard → `explain`) and every finding explains why it is dangerous, with its CWE and a real incident. Claude explains it to you in its reply too.
 
-**For your own commits and CI.** `/guard install-hook` runs the same rules on every `git commit` in the repository, and one Node script runs them in any pipeline, with SARIF for GitHub code scanning. See [CI](docs/ci.md).
+**For your own commits and CI.** `/guard install-hook` runs the same rules on every `git commit` in the repository, and one Node script runs them in any pipeline, with SARIF for GitHub code scanning. See [CI](https://github.com/PascalNehlsen/shift-left-guard/blob/main/docs/ci.md).
 
 ## Commands
 
@@ -79,13 +80,13 @@ Then `/guard fix` puts a fix request for all findings into your prompt: press En
 <details>
 <summary><b>Will it keep blocking me?</b></summary>
 
-Only `high` and `critical` findings stop a write; lower ones are a note for Claude. Only what a change *introduces* counts, so old issues in existing files never block you. If the same findings come back after two tries, the write goes through with a warning, so a session never gets stuck. Change the threshold with `blockAt` ([Configuration](docs/configuration.md#settings)).
+Only `high` and `critical` findings stop a write; lower ones are a note for Claude. Only what a change *introduces* counts, so old issues in existing files never block you. If the same findings come back after two tries, the write goes through with a warning, so a session never gets stuck. Change the threshold with `blockAt` ([Configuration](https://github.com/PascalNehlsen/shift-left-guard/blob/main/docs/configuration.md#settings)).
 </details>
 
 <details>
 <summary><b>What about false positives?</b></summary>
 
-The rules are tuned on real repositories (awesome-compose, n8n, mastodon, immich, the MCP servers and more). If one still fires wrongly, add `# guard:ignore <ID>` on the line (`<!-- guard:ignore <ID> -->` in Markdown), and please [report it](https://github.com/PascalNehlsen/shift-left-guard/issues/new/choose). Teams can add their own rules or switch rules off in [`.guard.json`](docs/configuration.md#team-rules-guardjson).
+The rules are tuned on real repositories (awesome-compose, n8n, mastodon, immich, the MCP servers and more). If one still fires wrongly, add `# guard:ignore <ID>` on the line (`<!-- guard:ignore <ID> -->` in Markdown), and please [report it](https://github.com/PascalNehlsen/shift-left-guard/issues/new/choose). Teams can add their own rules or switch rules off in [`.guard.json`](https://github.com/PascalNehlsen/shift-left-guard/blob/main/docs/configuration.md#team-rules-guardjson).
 </details>
 
 <details>
@@ -126,16 +127,16 @@ They do different jobs, and work well together. [`security-guidance`](https://co
 
 ## Learn more
 
-- [Rules](docs/rules.md): all 42 rules, which files they apply to, and how to silence one
-- [Configuration](docs/configuration.md): settings, team rules in `.guard.json`, pausing, updates
-- [CI](docs/ci.md): pre-commit hook, pipeline, SARIF, score and live badge
-- [Evaluation](docs/evaluation.md): what the guard changed in measured runs with Opus and Haiku, and what those runs do not show
+- [Rules](https://github.com/PascalNehlsen/shift-left-guard/blob/main/docs/rules.md): all 42 rules, which files they apply to, and how to silence one
+- [Configuration](https://github.com/PascalNehlsen/shift-left-guard/blob/main/docs/configuration.md): settings, team rules in `.guard.json`, pausing, updates
+- [CI](https://github.com/PascalNehlsen/shift-left-guard/blob/main/docs/ci.md): pre-commit hook, pipeline, SARIF, score and live badge
+- [Evaluation](https://github.com/PascalNehlsen/shift-left-guard/blob/main/docs/evaluation.md): what the guard changed in measured runs with Opus and Haiku, and what those runs do not show
 
 > [!TIP]
 > Community plugins do not update on their own. Turn on auto-update once: `/plugin` → **Marketplaces** → shift-left-guard → **Enable auto-update**.
 
 ## Contributing
 
-New rules, fewer false positives and better fix texts are very welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). To work on the guard, run `npm ci --prefix dev && npm --prefix dev test`, then `claude --plugin-dir .` (disable the installed copy first, or every finding shows twice). Security issues in the guard itself go through [SECURITY.md](SECURITY.md).
+New rules, fewer false positives and better fix texts are very welcome: see [CONTRIBUTING.md](https://github.com/PascalNehlsen/shift-left-guard/blob/main/CONTRIBUTING.md). To work on the guard, run `npm ci --prefix dev && npm --prefix dev test`, then `claude --plugin-dir .` (disable the installed copy first, or every finding shows twice). Security issues in the guard itself go through [SECURITY.md](https://github.com/PascalNehlsen/shift-left-guard/blob/main/SECURITY.md).
 
 MIT, built by [Pascal Nehlsen](https://github.com/PascalNehlsen).
